@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DeauthFinder WIDS</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+
+  <!-- ==================== HOME PAGE (CLEAN 4 CARDS) ==================== -->
+  <section id="homeView" class="screen on">
+    <div class="hero">
+      <div class="logo-wrap">
+        <svg viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="64" cy="64" r="58" fill="#190f0a" stroke="#ea580c" stroke-width="3"/>
+          <circle cx="64" cy="64" r="42" stroke="#7c2d12" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="64" cy="64" r="26" stroke="#7c2d12" stroke-width="1.5"/>
+          <line x1="64" y1="6" x2="64" y2="122" stroke="#382114" stroke-width="1"/>
+          <line x1="64" y1="64" x2="122" y2="64" stroke="#382114" stroke-width="1"/>
+          <g class="radar-sweep">
+            <path d="M64 64 L64 8 A56 56 0 0 1 116 44 Z" fill="url(#radGrad)"/>
+          </g>
+          <path d="M64 34 L86 44 V63 C86 78 76.5 90.5 64 95 C51.5 90.5 42 78 42 63 V44 L64 34 Z" fill="#2a1409" stroke="#f97316" stroke-width="2.5"/>
+          <path d="M53 60 C59 54 69 54 75 60" stroke="#fed7aa" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M57 66 C61 62 67 62 71 66" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="64" cy="73" r="3" fill="#facc15"/>
+          <defs>
+            <linearGradient id="radGrad" x1="64" y1="8" x2="116" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f97316" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <h1>DeauthFinder WIDS</h1>
+
+      <div class="grid4">
+        <div class="box4" data-go="liveView">
+          <span class="box-tag live-tag">USB-OTG</span>
+          <h3>Live Dashboard</h3>
+          <button type="button" class="primary full-btn">Open &rarr;</button>
+        </div>
+
+        <div class="box4" data-go="demoView">
+          <span class="box-tag sim-tag">SIMULATOR</span>
+          <h3>Interactive Demo</h3>
+          <button type="button" class="demo full-btn">Open &rarr;</button>
+        </div>
+
+        <div class="box4" data-go="flashView">
+          <span class="box-tag flash-tag">FIRMWARE</span>
+          <h3>Web USB Flasher</h3>
+          <button type="button" class="full-btn">Open &rarr;</button>
+        </div>
+
+        <div class="box4" data-go="aboutView">
+          <span class="box-tag info-tag">SPECS</span>
+          <h3>About Project</h3>
+          <button type="button" class="full-btn">Open &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 1. LIVE DASHBOARD (100% REAL OTG - NO DEMO) ==================== -->
+  <section id="liveView" class="screen">
+    <header>
+      <div class="head-left">
+        <button type="button" class="back-btn" data-go="homeView">&larr; Home</button>
+        <h1>&#x1F6E1; DeauthFinder Live</h1>
+      </div>
+      <div>
+        <span id="status" class="pill">Idle</span>
+        <span id="chPill" class="pill">Ch: -</span>
+        <span id="clock" class="pill"></span>
+      </div>
+      <div class="ctrl-bar">
+        <select id="selCh" disabled title="Change sensor Wi-Fi channel">
+          <option value="0" selected>Hop (Ch 1-13)</option>
+          <option value="1">Ch 1</option><option value="2">Ch 2</option><option value="3">Ch 3</option>
+          <option value="4">Ch 4</option><option value="5">Ch 5</option><option value="6">Ch 6</option>
+          <option value="7">Ch 7</option><option value="8">Ch 8</option><option value="9">Ch 9</option>
+          <option value="10">Ch 10</option><option value="11">Ch 11</option><option value="12">Ch 12</option>
+          <option value="13">Ch 13</option>
+        </select>
+        <button type="button" id="btnUsb" class="primary">Connect USB/OTG</button>
+        <button type="button" id="btnStop" disabled>Disconnect</button>
+      </div>
+    </header>
+
+    <nav id="navTabs">
+      <button type="button" class="tab on" data-v="dashboard">Dashboard</button>
+      <button type="button" class="tab" data-v="terminal">Terminal</button>
+      <button type="button" class="tab" data-v="compare">Compare</button>
+      <button type="button" class="tab" data-v="hardware">OTG / OTA &amp; Hardware</button>
+      <button type="button" class="tab" data-v="report">Report</button>
+    </nav>
+
+    <main>
+      <section class="view on" id="v-dashboard">
+        <div class="grid">
+          <div class="kpi"><small>Total frames</small><strong id="kF">0</strong></div>
+          <div class="kpi"><small>Deauth (0xC0)</small><strong id="kD">0</strong></div>
+          <div class="kpi"><small>Disassoc (0xA0)</small><strong id="kA">0</strong></div>
+          <div class="kpi"><small>Sources</small><strong id="kS">0</strong></div>
+          <div class="kpi"><small>HIGH threat</small><strong id="kH">0</strong></div>
+          <div class="kpi"><small>Peak rate</small><strong id="kP">0</strong><span class="muted"> /s</span></div>
+        </div>
+        <div class="split">
+          <div class="card"><h2>Activity, last 5 minutes (5 s buckets)</h2><div id="timeline" class="muted">No data.</div></div>
+          <div class="card"><h2>Top sources by frame count</h2><div id="bars" class="muted">No data</div></div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h2>Source analysis (live proximity &amp; threat level)</h2>
+          <div class="wrap">
+            <table>
+              <thead><tr><th>Threat</th><th>Source MAC</th><th>Frames</th><th>Peak /5s</th><th>Deauth / Disassoc</th><th>Latest RSSI</th><th>Est. dist</th><th>Channel</th><th>First seen</th><th>Last seen</th></tr></thead>
+              <tbody id="srcRows"><tr><td colspan="10" class="muted">Connect ESP32-S3 via USB/OTG to start monitoring...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card"><h2>Alerts</h2><div id="alerts" class="muted">No alerts.</div></div>
+      </section>
+
+      <section class="view" id="v-terminal">
+        <div class="split">
+          <div class="card"><h2>Raw USB Serial Stream</h2><pre class="term" id="raw">Click "Connect USB/OTG" to link your ESP32-S3...</pre></div>
+          <div class="card">
+            <h2>Parsed Frames (newest at bottom)</h2>
+            <div class="scroll" id="parsedWrap">
+              <table>
+                <thead><tr><th>Time</th><th>Type</th><th>Source MAC</th><th>BSSID</th><th>Ch</th><th>RSSI</th><th>Est. m</th></tr></thead>
+                <tbody id="parsed"><tr><td colspan="7" class="muted">No frames yet</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="v-compare">
+        <div class="card">
+          <h2>Baseline (old data)</h2>
+          <button type="button" id="btnSaveBase" class="primary">Save current as baseline</button>
+          <button type="button" id="btnExportBase">Export baseline (.json)</button>
+          <label>Import baseline file</label>
+          <input type="file" id="importBase" accept=".json">
+          <div id="baseInfo" class="muted" style="margin-top:8px">No baseline loaded.</div>
+        </div>
+        <div class="card">
+          <h2>Comparison: current vs baseline</h2>
+          <button type="button" id="btnCompare" class="primary">Run comparison</button>
+          <div id="cmpOut" class="muted" style="margin-top:12px">Load a baseline first.</div>
+        </div>
+      </section>
+
+      <section class="view" id="v-hardware">
+        <div class="row2">
+          <div class="card">
+            <h2>OTG / OTA Mutual Exclusion</h2>
+            <p class="muted">USB-OTG mode disables Wi-Fi AP/OTA so the sensor cannot be deauthenticated. Switch below to enable Wireless AP/OTA at <code>192.168.4.1</code> (auto-disables OTG).</p>
+            <button type="button" id="btnEnableOta" class="primary" disabled>Enable Wi-Fi AP &amp; OTA (Disable OTG)</button>
+            <div id="hwOut" class="muted" style="margin-top:12px">Connect ESP32-S3 via USB/OTG to view hardware telemetry.</div>
+          </div>
+
+          <div class="card">
+            <h2>Detection &amp; distance calibration</h2>
+            <label>RSSI at 1 m (dBm)</label><input type="number" id="tx" value="-40">
+            <label>Path-loss exponent (2.0 open, 2.7 indoor, 3.5 walls)</label><input type="number" id="pn" value="2.7" step="0.1">
+            <label>Flood threshold (frames per 5 s, one MAC)</label><input type="number" id="thr" value="20">
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Case details (used in report)</h2>
+          <div class="row2">
+            <div><label>Case / ticket ID</label><input id="caseId" placeholder="e.g. WIDS-2026-001"></div>
+            <div><label>Analyst</label><input id="analyst" placeholder="T. Madhan"></div>
+            <div><label>Location</label><input id="location" placeholder="e.g. Lab"></div>
+            <div><label>Antenna</label><input id="antenna" placeholder="e.g. ESP32-S3 Internal PCB"></div>
+          </div>
+          <label>Notes</label><textarea id="notes" rows="2"></textarea>
+        </div>
+      </section>
+
+      <section class="view" id="v-report">
+        <div class="card">
+          <h2>Generate incident report</h2>
+          <button type="button" id="btnOpenRep" class="primary">Open report</button>
+          <button type="button" id="btnDlRep">Download report (.html)</button>
+          <button type="button" id="btnDlCsv">Export events (.csv)</button>
+          <button type="button" id="btnClear">Clear session data</button>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- ==================== 2. INTERACTIVE DEMO (TOTALLY SEPARATE) ==================== -->
+  <section id="demoView" class="screen">
+    <header>
+      <div class="head-left">
+        <button type="button" class="back-btn" data-go="homeView">&larr; Home</button>
+        <h1>&#x1F9EA; Interactive Demo Simulator</h1>
+      </div>
+      <div>
+        <span id="demoStatus" class="pill demo">Stopped</span>
+      </div>
+      <div class="ctrl-bar">
+        <select id="simScenario">
+          <option value="flood">Deauth Flood Attack</option>
+          <option value="walk">Proximity Walk Hunt</option>
+          <option value="normal">Normal Background Traffic</option>
+        </select>
+        <button type="button" id="btnSimStart" class="primary">Start Simulation</button>
+        <button type="button" id="btnSimStop" disabled>Stop</button>
+        <button type="button" id="btnSimClear">Clear</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="grid">
+        <div class="kpi"><small>Simulated frames</small><strong id="dkF">0</strong></div>
+        <div class="kpi"><small>Deauth (0xC0)</small><strong id="dkD">0</strong></div>
+        <div class="kpi"><small>Disassoc (0xA0)</small><strong id="dkA">0</strong></div>
+        <div class="kpi"><small>Sources</small><strong id="dkS">0</strong></div>
+        <div class="kpi"><small>HIGH threat</small><strong id="dkH">0</strong></div>
+        <div class="kpi"><small>Peak rate</small><strong id="dkP">0</strong><span class="muted"> /s</span></div>
+      </div>
+
+      <div class="split">
+        <div class="card"><h2>Simulated Activity (5 s buckets)</h2><div id="dTimeline" class="muted">Click "Start Simulation" above.</div></div>
+        <div class="card"><h2>Simulated Top Sources</h2><div id="dBars" class="muted">No data</div></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Simulated Source Analysis</h2>
+        <div class="wrap">
+          <table>
+            <thead><tr><th>Threat</th><th>Source MAC</th><th>Frames</th><th>Peak /5s</th><th>Deauth / Disassoc</th><th>Latest RSSI</th><th>Est. dist</th><th>Channel</th></tr></thead>
+            <tbody id="dSrcRows"><tr><td colspan="8" class="muted">Click "Start Simulation" above.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card"><h2>Simulated Alerts</h2><div id="dAlerts" class="muted">No alerts.</div></div>
+    </main>
+  </section>
+
+  <!-- ==================== 3. WEB USB FLASHER (SEPARATE SCREEN) ==================== -->
+  <section id="flashView" class="screen">
+    <header>
+      <div class="head-left">
+        <button type="button" class="back-btn" data-go="homeView">&larr; Home</button>
+        <h1>&#x26A1; Web USB Firmware Flasher</h1>
+      </div>
+    </header>
+    <main class="center-box">
+      <div class="card sub-card">
+        <h2>Flash DeauthFinder v2.4.0 to ESP32-S3</h2>
+        <p class="muted">Connect your ESP32-S3 board over USB in Chrome or Edge and click below to install the Dual OTG/OTA firmware.</p>
+        <div style="margin-top:16px">
+          <esp-web-install-button manifest="./manifest.json">
+            <button slot="activate" class="primary full-btn">Connect &amp; Flash ESP32-S3</button>
+            <span slot="unsupported" class="muted">Web Serial requires Chrome or Edge on Desktop.</span>
+          </esp-web-install-button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== 4. ABOUT PROJECT (SEPARATE SCREEN) ==================== -->
+  <section id="aboutView" class="screen">
+    <header>
+      <div class="head-left">
+        <button type="button" class="back-btn" data-go="homeView">&larr; Home</button>
+        <h1>&#x1F4D8; About DeauthFinder WIDS</h1>
+      </div>
+    </header>
+    <main class="center-box">
+      <div class="card sub-card">
+        <h2>Hardware &amp; Architecture Specifications</h2>
+        <table>
+          <tr><th>Target Hardware</th><td>Espressif ESP32-S3 (Dual-Core Xtensa LX7 240 MHz, 2.4 GHz Wi-Fi IEEE 802.11 b/g/n, USB-OTG)</td></tr>
+          <tr><th>OTG / OTA Mutual Exclusion</th><td>Enabling USB-OTG shuts down Wi-Fi AP/OTA so attackers cannot deauth the sensor. Enabling Wireless AP/OTA at <code>192.168.4.1</code> mutes USB-OTG.</td></tr>
+          <tr><th>Hardware Mode Toggle</th><td>Hold <b>BOOT (GPIO 0)</b> for 2 seconds on the ESP32-S3 to toggle between AP/OTA mode and Silent OTG mode.</td></tr>
+          <tr><th>Monitored Frames</th><td>802.11 Management Subtypes <code>0xC0</code> (Deauthentication) and <code>0xA0</code> (Disassociation)</td></tr>
+          <tr><th>Flood Threshold</th><td>Sliding 5,000 ms window per MAC; triggers HIGH alert at &ge;20 frames / 5 s</td></tr>
+          <tr><th>Distance Model</th><td>Log-distance path-loss: <code>d = 10 ^ ((RSSI_1m - RSSI) / (10 * n))</code> (<code>RSSI_1m = -40 dBm</code>, <code>n = 2.7</code>)</td></tr>
+        </table>
+      </div>
+    </main>
+  </section>
+
+  <script src="./app.js"></script>
+</body>
+</html>

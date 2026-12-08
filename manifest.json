@@ -1,0 +1,13 @@
+{
+  "name": "DeauthFinder WIDS v2.4.0 (Dual OTG/OTA)",
+  "version": "2.4.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "./DeauthFinder_v2.ino.merged.bin", "offset": 0 }
+      ]
+    }
+  ]
+}
